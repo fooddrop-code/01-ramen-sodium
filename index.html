@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>라면 나트륨 지도</title>
+    <style>
+    :root {
+            --bar: #D9381E;   /* 100%까지의 색: 국물 같은 빨강 */
+      --over: #7A1408;  /* 100%를 넘은 부분의 색: 진한 빨강 */
+    }
+        .track { position: relative; height: 32px; background: #F0E2CB; }
+    .track div { position: absolute; top: 0; height: 100%; }
+    #fill { left: 0; background: var(--bar); }
+    #over { left: calc(100% / 1.2); background: var(--over); }
+    .line { left: calc(100% / 1.2); width: 2px; background: black; }
+        .big { font-size: 64px; font-weight: bold; }
+            footer { margin-top: 48px; font-size: 14px; color: #555; }
+                    body { max-width: 560px; margin: 48px auto; padding: 0 20px; background: #FFF8EC; }
+    label { display: block; margin-top: 24px; }
+    select, input { display: block; width: 100%; box-sizing: border-box; margin-top: 8px; font-size: 16px; }
+  </style>
+</head>
+<body>
+  <label for="ramen">라면</label>
+  <select id="ramen"></select>
+    <h1>국물을 남기면 하루 기준치의 몇 %를 먹게 될까?</h1>
+
+    <label for="soup">남긴 국물 <span id="soupText"></span>%</label>
+  <input id="soup" type="range" min="0" max="100" step="10" value="0">
+
+    <p>하루 나트륨 기준치의 <span class="big"><span id="percent"></span>%</span> <span id="estimate">(추정)</span></p>
+    <div class="track">
+    <div id="fill"></div>
+    <div id="over"></div>
+    <div class="line"></div>
+  </div>
+  <footer>
+
+    <p>출처: <a href="https://www.korea.kr/briefing/pressReleaseView.do?newsId=156788558">한국소비자원 매운맛 라면 품질비교(2026-11-10)</a>, 한 봉지 기준 시험값.</p>
+    <p>국물을 남긴 값은 나트륨의 약 70%가 국물에 있다고 보고 계산한 추정값으로, 제품마다 실제와 다를 수 있습니다.</p>
+    <p>매운맛 국물라면 7종의 결과이며 전체 라면을 대표하지 않습니다.</p>
+  </footer>
+  <script>
+    // 한 봉지 나트륨(mg), ramen.csv의 국물라면 7종
+    const ramens = [
+      { name: "신라면", sodium: 1785 },
+      { name: "신라면 더레드", sodium: 2080 },
+      { name: "삼양1963", sodium: 1770 },
+      { name: "삼양라면 매운맛", sodium: 1611 },
+      { name: "열라면", sodium: 1818 },
+      { name: "진라면 매운맛", sodium: 1867 },
+      { name: "틈새라면 빨계떡", sodium: 1779 }
+    ];
+    const DAILY = 2000; // 하루 기준치(mg)
+
+    const ramenSelect = document.getElementById("ramen");
+    const soupSlider = document.getElementById("soup");
+
+    // 라면 목록 채우기
+    ramens.forEach((r, i) => ramenSelect.add(new Option(r.name, i)));
+
+    // 계산해서 화면에 쓰기
+    function update() {
+      const sodium = ramens[ramenSelect.value].sodium;
+            const soup = 1 - soupSlider.value / 100; // 마신 비율 = 1 - 남긴 비율
+      const eaten = sodium * (0.3 + 0.7 * soup);
+
+      document.getElementById("soupText").textContent = soupSlider.value;
+           const percent = eaten / DAILY * 100;
+      document.getElementById("percent").textContent = Math.round(percent);
+            document.getElementById("estimate").hidden = soupSlider.value === "0";
+
+      // 막대 전체 길이가 120%이므로 1.2로 나눔
+            document.getElementById("fill").style.width = Math.min(percent, 100) / 1.2 + "%";
+      document.getElementById("over").style.width = Math.max(percent - 100, 0) / 1.2 + "%";
+    }
+    ramenSelect.addEventListener("change", update);
+    soupSlider.addEventListener("input", update);
+    update();
+  </script>
+</body>
+</html>
